@@ -1,0 +1,10 @@
+/Users/santigutierrezgonzalez/Documents/Programacion/LATEX/benchmark/rust/target/release/deps/idna-8a7a4944e1dd6907.d: /Users/santigutierrezgonzalez/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/idna-1.1.0/src/lib.rs /Users/santigutierrezgonzalez/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/idna-1.1.0/src/deprecated.rs /Users/santigutierrezgonzalez/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/idna-1.1.0/src/punycode.rs /Users/santigutierrezgonzalez/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/idna-1.1.0/src/uts46.rs
+
+/Users/santigutierrezgonzalez/Documents/Programacion/LATEX/benchmark/rust/target/release/deps/libidna-8a7a4944e1dd6907.rlib: /Users/santigutierrezgonzalez/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/idna-1.1.0/src/lib.rs /Users/santigutierrezgonzalez/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/idna-1.1.0/src/deprecated.rs /Users/santigutierrezgonzalez/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/idna-1.1.0/src/punycode.rs /Users/santigutierrezgonzalez/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/idna-1.1.0/src/uts46.rs
+
+/Users/santigutierrezgonzalez/Documents/Programacion/LATEX/benchmark/rust/target/release/deps/libidna-8a7a4944e1dd6907.rmeta: /Users/santigutierrezgonzalez/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/idna-1.1.0/src/lib.rs /Users/santigutierrezgonzalez/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/idna-1.1.0/src/deprecated.rs /Users/santigutierrezgonzalez/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/idna-1.1.0/src/punycode.rs /Users/santigutierrezgonzalez/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/idna-1.1.0/src/uts46.rs
+
+/Users/santigutierrezgonzalez/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/idna-1.1.0/src/lib.rs:
+/Users/santigutierrezgonzalez/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/idna-1.1.0/src/deprecated.rs:
+/Users/santigutierrezgonzalez/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/idna-1.1.0/src/punycode.rs:
+/Users/santigutierrezgonzalez/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/idna-1.1.0/src/uts46.rs:
