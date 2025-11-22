@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 const http = require("http");
+const { v4: uuidv4 } = require("uuid");
 
 const BACKENDS = {
   rust: { port: 3001, name: "Rust" },
@@ -11,6 +12,8 @@ const BACKENDS = {
 
 const ITERATIONS = 1000000;
 const REQUESTS_PER_TEST = 100;
+const WARMUP_REQUESTS = 10; // Warm-up requests to discard
+const DISCARD_FIRST = 5; // Discard first N results to account for cold starts
 
 function makeRequest(port, path, method = "GET", body = null) {
   return new Promise((resolve, reject) => {
@@ -56,7 +59,19 @@ async function benchmarkCompute(backend) {
   const times = [];
   const errors = [];
 
-  for (let i = 0; i < REQUESTS_PER_TEST; i++) {
+  // Warm-up phase - discard results
+  for (let i = 0; i < WARMUP_REQUESTS; i++) {
+    try {
+      await makeRequest(backend.port, "/compute", "POST", {
+        iterations: ITERATIONS,
+      });
+    } catch (error) {
+      // Ignore warm-up errors
+    }
+  }
+
+  // Actual benchmark
+  for (let i = 0; i < REQUESTS_PER_TEST + DISCARD_FIRST; i++) {
     try {
       const start = process.hrtime.bigint();
       const response = await makeRequest(backend.port, "/compute", "POST", {
@@ -66,12 +81,19 @@ async function benchmarkCompute(backend) {
 
       if (response.statusCode === 200) {
         const elapsed = Number(end - start) / 1_000_000; // Convert to ms
-        times.push(elapsed);
+        // Discard first N results to account for cold starts
+        if (i >= DISCARD_FIRST) {
+          times.push(elapsed);
+        }
       } else {
-        errors.push(`Status ${response.statusCode}`);
+        if (i >= DISCARD_FIRST) {
+          errors.push(`Status ${response.statusCode}`);
+        }
       }
     } catch (error) {
-      errors.push(error.message);
+      if (i >= DISCARD_FIRST) {
+        errors.push(error.message);
+      }
     }
   }
 
@@ -83,27 +105,50 @@ async function benchmarkInsert(backend) {
   const errors = [];
   const timestamp = Date.now();
   const randomSuffix = Math.random().toString(36).substring(2, 8);
+  const uuid = uuidv4();
 
-  for (let i = 0; i < REQUESTS_PER_TEST; i++) {
+  // Warm-up phase - discard results
+  for (let i = 0; i < WARMUP_REQUESTS; i++) {
+    try {
+      await makeRequest(backend.port, "/users", "POST", {
+        name: `Warmup User ${i}-${uuid}`,
+        email: `warmup${timestamp}-${uuid}-${i}@example.com`,
+      });
+    } catch (error) {
+      // Ignore warm-up errors
+    }
+  }
+
+  // Actual benchmark
+  for (let i = 0; i < REQUESTS_PER_TEST + DISCARD_FIRST; i++) {
     try {
       const start = process.hrtime.bigint();
       const response = await makeRequest(backend.port, "/users", "POST", {
-        name: `Test User ${i}`,
-        email: `test${timestamp}-${randomSuffix}-${i}@example.com`,
+        name: `Test User ${i}-${uuid}`,
+        email: `test${timestamp}-${uuid}-${i}@example.com`,
       });
       const end = process.hrtime.bigint();
 
       if (response.statusCode === 200) {
         const elapsed = Number(end - start) / 1_000_000;
-        times.push(elapsed);
+        // Discard first N results to account for cold starts
+        if (i >= DISCARD_FIRST) {
+          times.push(elapsed);
+        }
       } else if (response.statusCode === 409) {
         // Conflict - duplicate key, but this shouldn't happen with unique emails
-        errors.push(`Status ${response.statusCode} (duplicate)`);
+        if (i >= DISCARD_FIRST) {
+          errors.push(`Status ${response.statusCode} (duplicate)`);
+        }
       } else {
-        errors.push(`Status ${response.statusCode}`);
+        if (i >= DISCARD_FIRST) {
+          errors.push(`Status ${response.statusCode}`);
+        }
       }
     } catch (error) {
-      errors.push(error.message);
+      if (i >= DISCARD_FIRST) {
+        errors.push(error.message);
+      }
     }
   }
 
@@ -114,50 +159,37 @@ async function benchmarkGet(backend) {
   const times = [];
   const errors = [];
 
-  // Use user ID 1 (should exist from init.sql)
-  for (let i = 0; i < REQUESTS_PER_TEST; i++) {
+  // Warm-up phase - discard results
+  for (let i = 0; i < WARMUP_REQUESTS; i++) {
     try {
-      const start = process.hrtime.bigint();
-      const response = await makeRequest(backend.port, "/users/1", "GET");
-      const end = process.hrtime.bigint();
-
-      if (response.statusCode === 200) {
-        const elapsed = Number(end - start) / 1_000_000;
-        times.push(elapsed);
-      } else {
-        errors.push(`Status ${response.statusCode}`);
-      }
+      await makeRequest(backend.port, "/users", "GET");
     } catch (error) {
-      errors.push(error.message);
+      // Ignore warm-up errors
     }
   }
 
-  return { times, errors };
-}
-
-async function benchmarkUpdate(backend) {
-  const times = [];
-  const errors = [];
-
-  // Use order ID 1 (should exist from init.sql)
-  for (let i = 0; i < REQUESTS_PER_TEST; i++) {
+  // GET /users returns all users (should exist from init.sql)
+  for (let i = 0; i < REQUESTS_PER_TEST + DISCARD_FIRST; i++) {
     try {
       const start = process.hrtime.bigint();
-      const response = await makeRequest(backend.port, "/orders/1", "PUT", {
-        productName: "Updated Product",
-        amount: 99.99,
-        status: "updated",
-      });
+      const response = await makeRequest(backend.port, "/users", "GET");
       const end = process.hrtime.bigint();
 
       if (response.statusCode === 200) {
         const elapsed = Number(end - start) / 1_000_000;
-        times.push(elapsed);
+        // Discard first N results to account for cold starts
+        if (i >= DISCARD_FIRST) {
+          times.push(elapsed);
+        }
       } else {
-        errors.push(`Status ${response.statusCode}`);
+        if (i >= DISCARD_FIRST) {
+          errors.push(`Status ${response.statusCode}`);
+        }
       }
     } catch (error) {
-      errors.push(error.message);
+      if (i >= DISCARD_FIRST) {
+        errors.push(error.message);
+      }
     }
   }
 
@@ -176,7 +208,13 @@ function calculateStats(times) {
   const p95 = sorted[Math.floor(sorted.length * 0.95)];
   const p99 = sorted[Math.floor(sorted.length * 0.99)];
 
-  return { avg, min, max, median, p95, p99, count: times.length };
+  // Calculate standard deviation
+  const variance =
+    times.reduce((acc, time) => acc + Math.pow(time - avg, 2), 0) /
+    times.length;
+  const stdDev = Math.sqrt(variance);
+
+  return { avg, min, max, median, p95, p99, stdDev, count: times.length };
 }
 
 function formatStats(stats) {
@@ -185,7 +223,9 @@ function formatStats(stats) {
     2
   )}ms | Max: ${stats.max.toFixed(2)}ms | Median: ${stats.median.toFixed(
     2
-  )}ms | P95: ${stats.p95.toFixed(2)}ms | P99: ${stats.p99.toFixed(2)}ms`;
+  )}ms | StdDev: ${stats.stdDev.toFixed(2)}ms | P95: ${stats.p95.toFixed(
+    2
+  )}ms | P99: ${stats.p99.toFixed(2)}ms`;
 }
 
 async function runBenchmark() {
@@ -194,6 +234,8 @@ async function runBenchmark() {
   console.log("=".repeat(80));
   console.log(`Iterations per compute: ${ITERATIONS.toLocaleString()}`);
   console.log(`Requests per test: ${REQUESTS_PER_TEST}`);
+  console.log(`Warm-up requests: ${WARMUP_REQUESTS} (discarded)`);
+  console.log(`First ${DISCARD_FIRST} results discarded (cold start)`);
   console.log("=".repeat(80));
   console.log();
 
@@ -231,15 +273,6 @@ async function runBenchmark() {
     if (getResult.errors.length > 0) {
       console.log(`    Errors: ${getResult.errors.length}`);
     }
-
-    // Test Update
-    console.log("  Updating...");
-    const updateResult = await benchmarkUpdate(backend);
-    results[key].update = calculateStats(updateResult.times);
-    console.log(`    ${formatStats(results[key].update)}`);
-    if (updateResult.errors.length > 0) {
-      console.log(`    Errors: ${updateResult.errors.length}`);
-    }
   }
 
   // Summary comparison
@@ -247,7 +280,7 @@ async function runBenchmark() {
   console.log("SUMMARY COMPARISON");
   console.log("=".repeat(80));
 
-  const tests = ["compute", "insert", "get", "update"];
+  const tests = ["compute", "insert", "get"];
   for (const test of tests) {
     console.log(`\n${test.toUpperCase()}:`);
     const testResults = Object.entries(results)
@@ -269,7 +302,7 @@ async function runBenchmark() {
         const barLength =
           firstAvg === Infinity || isNaN(firstAvg)
             ? 0
-            : Math.round((result.avg / firstAvg) * 20);
+            : Math.min(Math.round((result.avg / firstAvg) * 20), 80); // Cap at 80 characters
         const bar = "█".repeat(barLength);
         console.log(
           `  ${(index + 1).toString().padStart(2)}. ${result.name.padEnd(

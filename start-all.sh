@@ -49,20 +49,32 @@ fi
 # Start C# (no EF Core)
 echo "Starting C# (no EF Core)..."
 cd csharp-no-ef
-dotnet run > ../csharp-no-ef.log 2>&1 &
-CSHARP_NO_EF_PID=$!
-echo "  C# (no EF Core) process started (PID: $CSHARP_NO_EF_PID)"
-cd ..
-wait_for_service 3002 "C# (no EF Core)" || echo "  ⚠ C# (no EF Core) may not be ready yet"
+if ! dotnet build -c Release > ../csharp-no-ef.log 2>&1; then
+    echo "✗ C# (no EF Core) build failed. Check csharp-no-ef.log for details."
+    cd ..
+    CSHARP_NO_EF_PID=""
+else
+    dotnet run -c Release >> ../csharp-no-ef.log 2>&1 &
+    CSHARP_NO_EF_PID=$!
+    echo "  C# (no EF Core) process started (PID: $CSHARP_NO_EF_PID)"
+    cd ..
+    wait_for_service 3002 "C# (no EF Core)" || echo "  ⚠ C# (no EF Core) may not be ready yet"
+fi
 
 # Start C# (EF Core)
 echo "Starting C# (EF Core)..."
 cd csharp-ef
-dotnet run > ../csharp-ef.log 2>&1 &
-CSHARP_EF_PID=$!
-echo "  C# (EF Core) process started (PID: $CSHARP_EF_PID)"
-cd ..
-wait_for_service 3003 "C# (EF Core)" || echo "  ⚠ C# (EF Core) may not be ready yet"
+if ! dotnet build -c Release > ../csharp-ef.log 2>&1; then
+    echo "✗ C# (EF Core) build failed. Check csharp-ef.log for details."
+    cd ..
+    CSHARP_EF_PID=""
+else
+    dotnet run -c Release >> ../csharp-ef.log 2>&1 &
+    CSHARP_EF_PID=$!
+    echo "  C# (EF Core) process started (PID: $CSHARP_EF_PID)"
+    cd ..
+    wait_for_service 3003 "C# (EF Core)" || echo "  ⚠ C# (EF Core) may not be ready yet"
+fi
 
 # Start Bun.js
 echo "Starting Bun.js..."

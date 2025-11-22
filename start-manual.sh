@@ -24,11 +24,11 @@ elif command -v osascript &> /dev/null; then
     sleep 2
     
     # C# (no EF Core)
-    osascript -e "tell app \"Terminal\" to do script \"cd '$(pwd)/csharp-no-ef' && dotnet run\""
+    osascript -e "tell app \"Terminal\" to do script \"cd '$(pwd)/csharp-no-ef' && dotnet build -c Release && dotnet run -c Release\""
     sleep 2
     
     # C# (EF Core)
-    osascript -e "tell app \"Terminal\" to do script \"cd '$(pwd)/csharp-ef' && dotnet run\""
+    osascript -e "tell app \"Terminal\" to do script \"cd '$(pwd)/csharp-ef' && dotnet build -c Release && dotnet run -c Release\""
     sleep 2
     
     # Bun.js
@@ -40,8 +40,8 @@ else
     echo "No supported terminal found. Please start backends manually:"
     echo ""
     echo "Terminal 1: cd rust && cargo run --release"
-    echo "Terminal 2: cd csharp-no-ef && dotnet run"
-    echo "Terminal 3: cd csharp-ef && dotnet run"
+    echo "Terminal 2: cd csharp-no-ef && dotnet build -c Release && dotnet run -c Release"
+    echo "Terminal 3: cd csharp-ef && dotnet build -c Release && dotnet run -c Release"
     echo "Terminal 4: cd bun && bun run server.ts"
     exit 1
 fi

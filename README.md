@@ -19,15 +19,15 @@ Each backend implements 4 endpoints:
 2. **POST /users** - Insert a new user into database
 
    - Body: `{ "name": "string", "email": "string" }`
-   - Returns: `{ "id": number, "name": "string", "email": "string" }`
+   - Returns: `{ "id": "uuid", "name": "string", "email": "string" }`
 
-3. **GET /users/:id** - Get user with orders (1:n relationship)
+3. **GET /users** - Get all users with orders (1:n relationship) - TOP 100
 
-   - Returns: `{ "id": number, "name": "string", "email": "string", "orders": [...] }`
+   - Returns: `[{ "id": "uuid", "name": "string", "email": "string", "orders": [...] }]`
 
-4. **PUT /orders/:id** - Update an order
-   - Body: `{ "productName": "string", "amount": number, "status": "string" }`
-   - Returns: Updated order object
+4. **PUT /orders** - Update an order
+   - Body: `{ "id": "uuid", "productName": "string", "amount": number, "status": "string" }`
+   - Returns: Array of top 100 orders
 
 ## Database Setup
 
@@ -70,15 +70,19 @@ cargo run --release
 
 ```bash
 cd csharp-no-ef
-dotnet run
+dotnet build -c Release
+dotnet run -c Release
 ```
 
 ### C# (EF Core)
 
 ```bash
 cd csharp-ef
-dotnet run
+dotnet build -c Release
+dotnet run -c Release
 ```
+
+**Note:** Always use Release mode (`-c Release`) for benchmarking to get fair performance comparisons. Debug mode is significantly slower.
 
 ### Bun.js
 

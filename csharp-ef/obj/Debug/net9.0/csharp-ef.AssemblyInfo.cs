@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("csharp-ef")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4aa0d768b9f44d4a8f3104d2e86b14cfc1e5b96b")]
 [assembly: System.Reflection.AssemblyProductAttribute("csharp-ef")]
 [assembly: System.Reflection.AssemblyTitleAttribute("csharp-ef")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

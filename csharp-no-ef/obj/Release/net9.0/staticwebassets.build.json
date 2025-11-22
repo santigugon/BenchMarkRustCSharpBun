@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "JwXf7vI47gc5h4vXLmpChtRMP6ZkrX7ZF8ctkgfHduM=",
+  "Source": "csharp-no-ef",
+  "BasePath": "_content/csharp-no-ef",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}
